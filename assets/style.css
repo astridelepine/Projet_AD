@@ -1,0 +1,41 @@
+body {
+    margin: 0;
+    padding: 0 4px;
+    background: #f3f2ee;
+    color: #111;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+.tabs {
+    display: flex;
+    border-bottom: 3px solid #dddcda;
+}
+
+.tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 17px 10px;
+    margin-bottom: -3px;              /* superpose les deux lignes */
+    border-bottom: 3px solid transparent;
+    color: inherit;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tab:hover {
+    border-bottom-color: #bbb9b5;
+}
+
+.tab.active {
+    border-bottom-color: #ff7f0e;
+}
+
+.card {
+    margin-top: 16px;
+    padding: 16px;
+    background: #fdfdfc;
+    border: 1px solid #e3e2de;
+    border-radius: 6px;
+}
