@@ -2,7 +2,7 @@ from dash import html, dcc, register_page, callback, Input, Output
 import pandas as pd
 import plotly.express as px
 
-register_page(__name__, path="/explorationbis", name="Exploration")
+register_page(__name__, path="/exploration", name="Exploration")
 
 # =========================================================================================
 # 1. Chargement et préparation des données (fait une seule fois, au démarrage)
