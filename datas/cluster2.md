@@ -1,0 +1,1 @@
+On retrouve dans ce cluster les **lignes de TGV les plus fiables**. Les trains partent et arrivent souvent à l'heure. S'ils sont en retard, la durée est moyenne. Les retards sont plus souvent attribués au matériel roulant ou à la gestion en gare.
