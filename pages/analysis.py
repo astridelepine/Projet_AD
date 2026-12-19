@@ -136,7 +136,7 @@ fig_k.update_layout(title="Choix du nombre de groupes : inertie et silhouette", 
 # =========================================================================================
 layout = html.Div([
     html.H1("Classification des lignes TGV"),
-    html.P("Chaque ligne TGV nationale (114 lignes) est décrite par 16 indicateurs calculés sur 2018-2026 : "
+    html.P("Chaque ligne TGV nationale (114 lignes) est décrite par 14 indicateurs calculés sur 2018-2026 : "
            "fréquentation, durée, retards, annulations et causes des retards. "
            "L'algorithme k-means regroupe les lignes qui se ressemblent en 3 groupes."),
 
@@ -188,10 +188,10 @@ layout = html.Div([
                 html.Li("""De même, les taux de retard supérieurs à 15, 30 et 60 minutes sont fortement corrélés entre eux.
                         La variable « Taux de retard > 30 min », intermédiaire, est supprimée pour ne pas surpondérer 
                         la dimension « retard » dans la construction des axes."""),
-                html.Li(f"L'ACP résume les 16 indicateurs en 2 axes, qui gardent {var.sum():.0f} % de l'information. "
+                html.Li(f"L'ACP résume les 14 indicateurs en 2 axes, qui gardent {var.sum():.0f} % de l'information. "
                         "Elle sert seulement à dessiner la carte des lignes."),
                 html.Li("Pour choisir le nombre de groupes, on regarde l'inertie (méthode du coude) et la silhouette. "
-                        "Il n'y a ni coude net, ni silhouette élevée (≈ 0,2) : les lignes forment plutôt un continuum "
+                        "Il n'y a ni coude net, ni silhouette élevée (≈ 0,17 pour k = 3) : les lignes forment plutôt un continuum "
                         "que des groupes bien séparés. On retient k = 3, le découpage le plus simple à interpréter."),
             ], style={"marginTop": "15px"}),
             dcc.Graph(figure=fig_k),
