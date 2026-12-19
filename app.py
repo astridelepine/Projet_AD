@@ -21,6 +21,7 @@ app.layout = html.Div([
     html.Nav([
         onglet("Graphe du réseau SNCF", "tabler:train", "/", "tab-accueil"),
         onglet("Analyses", "tabler:chart-column", "/analysis", "tab-analyse"),
+        onglet("Exploration", "tabler:chart-column", "/exploration", "tab-exploration"),
         onglet("Rapport", "tabler:clipboard-text", "/rapport", "tab-rapport"),
     ], className="tabs"),
     html.Div(page_container, className="card"),
@@ -29,11 +30,12 @@ app.layout = html.Div([
 @callback(
     Output("tab-accueil", "className"),
     Output("tab-analyse", "className"),
+    Output("tab-exploration", "className"),
     Output("tab-rapport", "className"),
     Input("url", "pathname"),
 )
 def onglet_actif(pathname):
-    return ["tab active" if pathname == p else "tab" for p in ("/", "/analysis", "/rapport")]
+    return ["tab active" if pathname == p else "tab" for p in ("/", "/analysis", "/exploration", "/rapport" )]
 
 if __name__ == "__main__":
     app.run(debug=True)
