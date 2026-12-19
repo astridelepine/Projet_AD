@@ -1,66 +1,21 @@
 from dash import html, dcc, register_page, callback, Input, Output, no_update
-import pandas as pd
-import numpy as np
 import plotly.express as px
-import plotly.graph_objects as go
-from sklearn.decomposition import PCA
-from sklearn.cluster import KMeans
-from sklearn.metrics import silhouette_score
+from calculs_classif import df_nat, noms, var
 
-register_page(__name__, path="/analysis", name="Analyse")
-
-# =========================================================================================
-# 1. Données et calculs (faits une seule fois, au démarrage)
-#    Une ligne du tableau = une ligne TGV (ex. LYON PART DIEU -> PARIS LYON), données 2018-2026
-# =========================================================================================
-df = pd.read_csv("datas/lignesTGV.csv", index_col=[0, 1])
-df_nat = df[df["Service"] == "National"].drop(columns="Service")   # 114 lignes nationales
-noms = [f"{a} → {b}" for a, b in df_nat.index]
-df_nat.index = noms
-df_nat["Régularité"] = 1 - df_nat["Taux d'annulation"] - df_nat["Taux de retard à l'arrivée"]
-
-# Préparation : 
-# - log du nombre de trains (très asymétrique)
-# - variable 'Cause voyageurs' éliminée (somme à 1 avec les autres causes, donc colinéarité)
-# - idem pour la variable Taux de retard > 30min' éliminée
-# - normalisation
-X = df_nat.drop(columns="Régularité").copy()
-X = X.drop(columns=['Cause voyageurs', 'Taux de retard > 30min'])
-X["Nombre de circulations prévues"] = np.log(X["Nombre de circulations prévues"])
-X = (X - X.mean()) / X.std()
-
-# ACP (pour dessiner les lignes en 2D) et k-means (pour former les groupes)
-pca = PCA(n_components=2).fit(X)
-coords = pca.transform(X)
-var = pca.explained_variance_ratio_ * 100
-# Le signe d'un axe d'ACP est arbitraire : on l'oriente pour que la droite et le haut = plus de retards
-if np.corrcoef(coords[:, 0], X["Taux de retard > 60min"])[0, 1] < 0:
-    coords[:, 0] = -coords[:, 0]
-if np.corrcoef(coords[:, 1], X["Taux de retard à l'arrivée"])[0, 1] < 0:
-    coords[:, 1] = -coords[:, 1]
-df_nat["PC1"], df_nat["PC2"] = coords[:, 0], coords[:, 1]
-df_nat["Groupe"] = KMeans(n_clusters=3, n_init=20, random_state=0).fit_predict(X).astype(str)
-
-# Choix du nombre de groupes : inertie et silhouette pour k = 2 à 8
-k_values = list(range(2, 9))
-inertie, silhouette = [], []
-for k in k_values:
-    km = KMeans(n_clusters=k, n_init=20, random_state=0).fit(X)
-    inertie.append(km.inertia_)
-    silhouette.append(silhouette_score(X, km.labels_))
+register_page(__name__, path="/analysis", name="Classification")
 
 # Nom, couleur et description de chaque groupe (interprétation des moyennes de chaque groupe)
 GROUPES = {
     "0": {"nom": "Lignes les moins ponctuelles, retards fréquents", "couleur": "#E69F00",
           "texte": "Les retards sont fréquents sur ces lignes. "
-          "En revanche, la durée des retards n'est pas particulièrement longue par rapport aux autres groupes."
+          "En revanche, la durée des retards n'est pas particulièrement longue par rapport aux autres groupes. "
           "La part des causes voyageurs et gestion du trafic est plus importante dans ce groupe que dans les autres."},
     "1": {"nom": "Lignes peu fréquentées, retards peu fréquents mais longs", "couleur": "#56B4E9",
           "texte": "Lignes les moins fréquentées, avec des trajets longs. Peu de trains en retard, mais quand ils le sont, \
               le retard est long. Les causes externes sont plus importantes dans ce groupe."},
     "2": {"nom": "Lignes les plus fiables, peu de longs retards", "couleur": "#009E73",
           "texte": "Les trains partent et arrivent souvent à l'heure, et "
-          "les trains en retard, ont rarement un long retard. "
+          "les trains en retard ont rarement un long retard. "
           "Les retards sont plus souvent attribués au matériel roulant ou à la gestion en gare."},
 }
 COULEURS = {g: GROUPES[g]["couleur"] for g in GROUPES}
@@ -124,7 +79,7 @@ def fiche_ligne(nom):
 # =========================================================================================
 layout = html.Div([
     html.H1("Classification des lignes TGV"),
-    html.P("Chaque ligne TGV nationale (114 lignes) est décrite par 14 indicateurs calculés sur 2018-2026 : "
+    html.P("Chaque ligne TGV nationale (114 lignes) est décrite par 16 indicateurs calculés sur 2018-2026 : "
            "fréquentation, durée, retards, annulations et causes des retards. "
            "L'algorithme k-means regroupe les lignes qui se ressemblent en 3 groupes."),
 
