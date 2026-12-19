@@ -1,8 +1,14 @@
 
-from dash import Dash, html, dcc, page_container, callback, Input, Output
+from dash import Dash, clientside_callback, html, dcc, page_container, callback, Input, Output
 from dash_iconify import DashIconify
 
 app = Dash(__name__, use_pages=True)
+
+clientside_callback(
+    "function(id){ return window.dash_clientside.graphe.layout('graph'); }",
+    Output("graph", "id"),
+    Input("graph", "id"),
+)
 
 def onglet(label, icone, href, id):
     return dcc.Link(
