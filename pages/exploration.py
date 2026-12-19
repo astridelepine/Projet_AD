@@ -51,13 +51,20 @@ def regularite(d):
     return 1 - d["Nombre de trains en retard à l'arrivée"].sum() / d["trains_circulés"].sum()
 
 
-def partie_temps(d):
+def partie_temps(d, reference=None):
+    """reference : données de toutes les liaisons, pour comparer quand une seule liaison est choisie."""
     par_mois = d.groupby("date")[["Nombre de trains en retard à l'arrivée", "trains_circulés",
                                   "Nombre de trains annulés", "Nombre de circulations prévues"]].sum()
     par_mois["Régularité"] = 1 - par_mois["Nombre de trains en retard à l'arrivée"] / par_mois["trains_circulés"]
     par_mois["Taux d'annulation"] = par_mois["Nombre de trains annulés"] / par_mois["Nombre de circulations prévues"]
     fig_mois = px.line(par_mois, y=["Régularité", "Taux d'annulation"],
                        title="Régularité et taux d'annulation par mois")
+    if reference is not None:
+        # Ajout de la régularité de toutes les liaisons, en pointillés, pour comparer
+        ref = reference.groupby("date")[["Nombre de trains en retard à l'arrivée", "trains_circulés"]].sum()
+        ref_regularite = 1 - ref["Nombre de trains en retard à l'arrivée"] / ref["trains_circulés"]
+        fig_mois.add_scatter(x=ref_regularite.index, y=ref_regularite, name="Régularité (toutes les liaisons)",
+                             line=dict(color="grey", dash="dot"))
     fig_mois.update_layout(yaxis_tickformat=".0%", yaxis_title="", xaxis_title="", legend_title="")
 
     causes_annee = d.groupby("annee")[list(causes.values())].sum()
@@ -154,6 +161,11 @@ layout = html.Div([
             dcc.Dropdown(id="explo-axe", value="Tous", clearable=False,
                          options=["Tous"] + sorted(df["axe"].unique())),
         ], style={"flex": "1"}),
+        html.Div([
+            html.Label("Liaison (onglets Évolution et Saisons)"),
+            dcc.Dropdown(id="explo-liaison", placeholder="Toutes les liaisons",
+                         options=sorted(df["liaison"].unique())),
+        ], style={"flex": "2"}),
     ], style={"display": "flex", "gap": "30px", "marginBottom": "20px"}),
 
     # Chiffres clés (mis à jour selon les filtres)
@@ -174,17 +186,40 @@ layout = html.Div([
 # 4. Interaction : à chaque changement de filtre ou d'onglet, on recalcule l'affichage
 # =========================================================================================
 @callback(
+    Output("explo-liaison", "options"),
+    Output("explo-liaison", "value"),
+    Input("explo-axe", "value"),
+)
+def liaisons_de_l_axe(axe):
+    """Quand on change d'axe, le menu des liaisons ne propose que les liaisons de cet axe."""
+    if axe == "Tous":
+        return sorted(df["liaison"].unique()), None
+    return sorted(df.loc[df["axe"] == axe, "liaison"].unique()), None
+
+
+@callback(
     Output("explo-chiffres", "children"),
     Output("explo-contenu", "children"),
     Input("explo-annees", "value"),
     Input("explo-axe", "value"),
+    Input("explo-liaison", "value"),
     Input("explo-onglet", "value"),
 )
-def mettre_a_jour(annees, axe, onglet):
+def mettre_a_jour(annees, axe, liaison, onglet):
     # 1) On filtre les données selon la période et l'axe choisis
     d = df[(df["annee"] >= annees[0]) & (df["annee"] <= annees[1])]
     if axe != "Tous":
         d = d[d["axe"] == axe]
+    reference = d                      # toutes les liaisons de l'axe, pour comparer
+    # La liaison ne s'applique qu'aux onglets Évolution et Saisons
+    # (les onglets Gares et Durée comparent des liaisons entre elles)
+    if liaison and onglet in ("temps", "saisons"):
+        d = d[d["liaison"] == liaison]
+
+    # Si aucune donnée ne correspond aux filtres, on l'indique au lieu de faire planter la page
+    if d.empty:
+        return [], html.P("Aucune donnée pour ces filtres : élargissez la période ou changez de liaison.",
+                          style={"color": "#c00"})
 
     # 2) Les chiffres clés
     d_hors_covid = d[~d["covid"]]
@@ -198,7 +233,7 @@ def mettre_a_jour(annees, axe, onglet):
 
     # 3) Le contenu de l'onglet choisi
     if onglet == "temps":
-        contenu = partie_temps(d)
+        contenu = partie_temps(d, reference if liaison else None)
     elif onglet == "saisons":
         contenu = partie_saisons(d)
     elif onglet == "gares":
@@ -206,4 +241,9 @@ def mettre_a_jour(annees, axe, onglet):
     else:
         contenu = partie_duree(d)
 
+    if liaison and onglet in ("temps", "saisons"):
+        contenu = [html.H3(f"Liaison : {liaison}")] + contenu
+    elif liaison:
+        contenu = [html.P("Le choix d'une liaison ne s'applique pas à cet onglet, qui compare les liaisons "
+                          "entre elles.", style={"color": "#666"})] + contenu
     return chiffres, contenu
