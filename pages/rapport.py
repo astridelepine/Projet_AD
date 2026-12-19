@@ -1,4 +1,5 @@
 from dash import html, dcc, register_page
+from calculs_classif import fig_k, VAR_EXPLIQUEE, SILHOUETTE_K3
 
 register_page(__name__, path="/rapport", name="Rapport")
 
@@ -38,26 +39,26 @@ def section(titre, paragraphes, en_plus=None):
         html.Div(contenu, style={"padding": "0 10px 10px 20px"}),
     ], style={"borderBottom": "1px solid #e3e2de"})
 
-
-def tableau(entetes, lignes, couleurs=None):
-    """Un tableau HTML lisible : en-tête coloré, lignes séparées, chiffres alignés à droite."""
-    cellule = {"padding": "8px 12px", "borderBottom": "1px solid #e3e2de", "whiteSpace": "nowrap"}
-    tete = html.Tr([html.Th(e, style={**cellule, "background": "#f3f2ee",
-                                       "textAlign": "left" if i == 0 else "right"})
+def tableau(entetes, lignes, couleurs=None, texte=False):
+    """texte=True : toutes les colonnes alignées à gauche (tableaux de texte)."""
+    cellule = {"padding": "8px 12px", "borderBottom": "1px solid #e3e2de",
+               "whiteSpace": "normal" if texte else "nowrap"}
+    def align(i):
+        return "left" if (i == 0 or texte) else "right"
+    tete = html.Tr([html.Th(e, style={**cellule, "background": "#f3f2ee", "textAlign": align(i)})
                     for i, e in enumerate(entetes)])
     corps = []
     for n, ligne in enumerate(lignes):
         cases = []
         for i, valeur in enumerate(ligne):
-            style = {**cellule, "textAlign": "left" if i == 0 else "right"}
-            if i == 0 and couleurs:   # petite pastille de couleur devant le nom du groupe
+            style = {**cellule, "textAlign": align(i)}
+            if i == 0 and couleurs:
                 valeur = [html.Span("●  ", style={"color": couleurs[n]}), valeur]
             cases.append(html.Td(valeur, style=style))
         corps.append(html.Tr(cases))
     return html.Table([html.Thead(tete), html.Tbody(corps)],
-                      style={"borderCollapse": "collapse", "background": "white", "margin": "10px 0 15px",
-                             "border": "1px solid #e3e2de"})
-
+                      style={"borderCollapse": "collapse", "background": "white",
+                             "margin": "10px 0 15px", "border": "1px solid #e3e2de"})
 
 # =========================================================================================
 # Textes du rapport : un texte par paragraphe
@@ -84,7 +85,8 @@ DONNEES = [
     "autant de poids à une petite liaison qu'à Paris-Lyon. Les mois de mars à juin 2020, où presque aucun "
     "train ne circulait, sont exclus des comparaisons entre saisons.",
     "Pour la classification, nous avons construit un second tableau avec une ligne par liaison, qui résume "
-    "ses indicateurs sur toute la période.",
+    "ses indicateurs sur toute la période. Ces variables ont été calculées à partir du jeu de données initial "
+    "selon la méthode indiquée dans le tableau suivant :",
 ]
 
 GRAPHE = [
@@ -136,14 +138,17 @@ EXPLORATION = [
 
 CLASSIFICATION = [
     "Chacune des 114 lignes nationales est décrite par 16 indicateurs : fréquentation, durée du trajet, "
-    "retards au départ et à l'arrivée, gros retards, annulations et causes. Deux d'entre eux sont retirés avant "
-    "le calcul, car ils répètent une information déjà présente : la part des causes « voyageurs », puisque les "
-    "six parts de causes font toujours 100 %, et le taux de retards de plus de 30 minutes, très lié aux taux de "
-    "plus de 15 et de 60 minutes. Après normalisation des 14 indicateurs restants, l'algorithme k-means regroupe "
-    "les lignes qui se ressemblent, et une analyse en composantes principales (ACP) permet de les représenter sur "
-    "une carte en deux dimensions.",
-    "Le score de silhouette reste faible, autour de 0,17 pour trois groupes : les lignes forment plutôt un "
-    "continuum que des groupes bien séparés. Nous avons retenu trois groupes, le découpage le plus simple à "
+    "retards au départ et à l'arrivée, gros retards, annulations et causes.",
+    "Le nombre de trains est passé au logarithme, car quelques lignes ont énormément de trains, puis toutes "
+    "les variables sont normalisées pour peser autant les unes que les autres. "
+    "Deux indicateurs sont retirés avant l'ACP et le k-means, car ils répètent une information déjà présente : "
+    "la part des causes « voyageurs », puisque les six parts de causes font toujours 100 %, et le taux de retards "
+    "de plus de 30 minutes, très lié aux taux de plus de 15 et de 60 minutes (le garder surpondérerait la dimension « retard »).",
+    "L'algorithme k-means regroupe les lignes qui se ressemblent, et une analyse en composantes principales (ACP) "
+    f"permet de les représenter sur une carte en deux dimensions résumant {VAR_EXPLIQUEE:.0f} % de l'information.",
+    "Pour choisir le nombre de groupes, nous avons regardé l'inertie (méthode du coude) et la silhouette. "
+    f"Il n'y a ni coude net, ni silhouette élevée (≈ {SILHOUETTE_K3:.2f} pour k = 3) : les lignes forment plutôt un "
+    "continuum que des groupes bien séparés. Nous avons retenu k = 3, le découpage le plus simple à "
     "interpréter.",
 ]
 
@@ -169,6 +174,18 @@ LIMITES = [
     "pour repérer les portions de voie communes.",
 ]
 
+TABLEAU_AGREGATION = tableau(
+    ["Variable (par liaison)", "Agrégation sur 2018-2026"],
+    [["Nombre de circulations prévues", "Somme sur les mois"],
+     ["Durée du trajet", "Moyenne simple des mois"],
+     ["Taux d'annulation et de retard", "Somme des trains concernés / somme des circulations prévues"],
+     ["Retard moyen au départ et à l'arrivée",
+      "Moyenne des mois pondérée par le nombre de trains en retard (2 mois à valeurs négatives exclus)"],
+     ["Parts des 6 causes de retard",
+      "Moyenne des mois pondérée par le nombre de trains en retard (mois où toutes les causes sont à 0 % exclus)"]],
+    texte=True,
+)
+
 TABLEAU_GROUPES = tableau(
     ["Groupe", "Lignes", "Ponctualité", "Durée moyenne", "Retards > 15 min"],
     [["Lignes les plus fiables, peu de longs retards", "43", "85,4 %", "1h57", "7,4 %"],
@@ -183,7 +200,7 @@ TABLEAU_GROUPES = tableau(
 # =========================================================================================
 layout = html.Div([
     html.H1("Ponctualité des TGV en France (2018 - 2026)"),
-    html.P("Emilie Suchet, Astrid Delépine, Aurélien Pellegrini",
+    html.P("Astrid Delépine, Aurélien Pellegrini, Emilie Suchet",
            style={"color": "#666", "marginTop": "-10px"}),
 
     # Problématique
@@ -234,11 +251,11 @@ layout = html.Div([
     html.H2("Le rapport en détail"),
     html.P("Cliquez sur un titre pour ouvrir ou fermer la section.", style={"color": "#666"}),
     section("1. Contexte", CONTEXTE),
-    section("2. Les données et leur préparation", DONNEES),
+    section("2. Les données et leur préparation", DONNEES, en_plus=TABLEAU_AGREGATION),
     section("3. Le graphe du réseau", GRAPHE),
     section("4. Exploration des données", EXPLORATION),
     section("5. Classification des lignes", CLASSIFICATION,
-            en_plus=html.Div([TABLEAU_GROUPES] + [html.P(p, style={"lineHeight": "1.6"})
-                                                   for p in CLASSIFICATION_FIN])),
+        en_plus=html.Div([dcc.Graph(figure=fig_k), TABLEAU_GROUPES] +
+                         [html.P(p, style={"lineHeight": "1.6"}) for p in CLASSIFICATION_FIN])),
     section("6. Limites et pistes", LIMITES),
 ])
