@@ -100,6 +100,11 @@ GRAPHE = [
 ]
 
 EXPLORATION = [
+    "L'onglet Exploration présente les résultats en quatre onglets : évolution dans le temps, saisons, gares et "
+    "durée du trajet. Trois filtres permettent d'affiner l'analyse : la période, l'axe (Sud-Est, Atlantique, "
+    "Nord, Est ou liaisons de province à province) et, pour les deux premiers onglets, une liaison précise. "
+    "Quand une liaison est choisie, sa régularité est affichée à côté de celle de l'ensemble des liaisons, ce qui "
+    "permet de voir tout de suite si elle fait mieux ou moins bien que la moyenne.",
     "Hors confinement, la régularité moyenne est de 85,3 % : environ un TGV sur sept arrive en retard, et 3 % "
     "des trains prévus sont annulés. Cette régularité reste stable depuis 2018, sans amélioration. Les pics "
     "d'annulation correspondent à des événements connus, comme la grève SNCF du printemps 2018, les grèves "
@@ -115,6 +120,16 @@ EXPLORATION = [
     "de régularité, tandis que mars est le meilleur avec 88 %. Cette différence est statistiquement "
     "significative (test de Kruskal-Wallis). L'affluence des vacances, la chaleur et les travaux d'été sont "
     "des explications possibles, que les données ne permettent pas de départager.",
+    "Le filtre par axe montre que tous les axes ne sont pas touchés de la même façon. Les liaisons de province à "
+    "province sont les moins régulières (80,4 %), loin devant l'axe Nord (84,2 %), tandis que les axes Sud-Est, "
+    "Est et Atlantique se situent autour de 86 %. La baisse de l'été est aussi très inégale : entre le printemps "
+    "et l'été, la régularité perd environ 6 points sur l'axe Sud-Est et sur les liaisons de province à province, "
+    "mais seulement 3 points sur l'axe Atlantique.",
+    "À l'échelle d'une seule liaison, les chiffres mensuels sont beaucoup plus irréguliers : une petite liaison "
+    "compte peu de trains par mois, et quelques retards suffisent à faire chuter sa régularité. Il faut donc "
+    "regarder la tendance générale et la comparaison avec l'ensemble des liaisons plutôt que chaque pic. Par "
+    "exemple, Lyon Part-Dieu → Paris Lyon atteint 88,6 % de régularité, au-dessus de la moyenne de 85,3 %, "
+    "alors que la liaison Italie → Paris Lyon plafonne à 67 %.",
     "Enfin, plus un trajet est long, plus le retard moyen en minutes est élevé. La régularité, elle, ne baisse "
     "presque pas, car le retard toléré augmente avec la durée du trajet.",
 ]
@@ -167,22 +182,34 @@ TABLEAU_GROUPES = tableau(
 # Mise en page
 # =========================================================================================
 layout = html.Div([
-    html.H1("Ponctualité des TGV en France (2018-2026)"),
-    html.P("Emilie Suchet, Aurélien Pellegrini, Astrid Delépine — UE Analyse de données",
+    html.H1("Ponctualité des TGV en France (2018 - 2026)"),
+    html.P("Emilie Suchet, Astrid Delépine, Aurélien Pellegrini",
            style={"color": "#666", "marginTop": "-10px"}),
 
     # Problématique
-    html.Div(html.P("Problématique : quand, où et pourquoi les TGV sont-ils en retard ?",
-                    style={"fontSize": "20px", "margin": 0}),
-             style={"borderLeft": f"5px solid {ORANGE}", "padding": "10px 15px", "background": "white",
-                    "margin": "15px 0"}),
+    html.Div(
+    html.P(
+        [
+            html.B("Problématique : "),
+            "quand, où et pourquoi les TGV sont-ils en retard ?",
+        ],
+        style={"fontSize": "20px", "margin": 0},
+    ),
+    style={
+        "borderLeft": f"5px solid {ORANGE}",
+        "padding": "10px 15px",
+        "background": "white",
+        "margin": "15px 0",
+    },
+),
+
 
     # Chiffres clés
     html.Div([
         chiffre("85,3 %", "des TGV arrivent à l'heure"),
         chiffre("3 %", "des trains prévus sont annulés"),
         chiffre("130", "liaisons entre 59 gares"),
-        chiffre("2018-2026", "données mensuelles SNCF"),
+        chiffre("2018 - 2026", "données mensuelles SNCF"),
     ], style={"display": "flex", "gap": "10px", "margin": "10px 0 20px"}),
 
     # Réponses à la problématique
@@ -194,7 +221,8 @@ layout = html.Div([
                 "/exploration", "Exploration"),
         reponse("Où ?",
                 "Le réseau est une étoile autour de Paris. Les difficultés se concentrent sur l'axe Sud-Est, "
-                "vers les Alpes, à l'international et sur les liaisons de province à province.",
+                "vers les Alpes, à l'international et sur les liaisons de province à province (80 % "
+                "de régularité contre 85 % en moyenne).",
                 "/", "Graphe du réseau"),
         reponse("Pourquoi ?",
                 "Il n'y a pas de cause unique : quatre causes pèsent chacune environ un quart des retards. Le sens "
