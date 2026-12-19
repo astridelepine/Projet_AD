@@ -2,7 +2,7 @@ from dash import html, dcc, register_page, callback, Input, Output, no_update
 import plotly.express as px
 from calculs_classif import df_nat, noms, var
 
-register_page(__name__, path="/analysis", name="Classification")
+register_page(__name__, path="/classification", name="Classification")
 
 # Nom, couleur et description de chaque groupe (interprétation des moyennes de chaque groupe)
 GROUPES = {

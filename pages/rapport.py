@@ -1,7 +1,7 @@
 from dash import html, dcc, register_page
 from calculs_classif import fig_k, VAR_EXPLIQUEE, SILHOUETTE_K3
 
-register_page(__name__, path="/rapport", name="Rapport")
+register_page(__name__, path="/", name="Rapport")
 
 ORANGE = "#ff7f0e"   # même couleur que l'onglet actif (assets/style.css)
 
@@ -90,7 +90,7 @@ DONNEES = [
 ]
 
 GRAPHE = [
-    "Le premier onglet représente le réseau sous forme de graphe. Chaque nœud est une gare, dont la taille "
+    "L'onglet Graphe du réseau représente le réseau sous forme de graphe. Chaque nœud est une gare, dont la taille "
     "dépend du nombre de trains au départ. Chaque flèche est une liaison : son épaisseur dépend du nombre de "
     "trains, sa longueur de la durée du trajet, et sa couleur du retard moyen au départ par train.",
     "Le réseau a une forme d'étoile centrée sur Paris. Paris Lyon (50 liaisons) et Paris Montparnasse (32) "
@@ -102,9 +102,9 @@ GRAPHE = [
 ]
 
 EXPLORATION = [
-    "L'onglet Exploration présente les résultats en quatre onglets : évolution dans le temps, saisons, gares et "
+    "L'onglet Exploration présente les résultats en quatre sous-onglets : évolution dans le temps, saisons, gares et "
     "durée du trajet. Trois filtres permettent d'affiner l'analyse : la période, l'axe (Sud-Est, Atlantique, "
-    "Nord, Est ou liaisons de province à province) et, pour les deux premiers onglets, une liaison précise. "
+    "Nord, Est ou liaisons de province à province) et, pour les deux premiers sous-onglets, une liaison précise. "
     "Quand une liaison est choisie, sa régularité est affichée à côté de celle de l'ensemble des liaisons, ce qui "
     "permet de voir tout de suite si elle fait mieux ou moins bien que la moyenne.",
     "Hors confinement, la régularité moyenne est de 85,3 % : environ un TGV sur sept arrive en retard, et 3 % "
@@ -191,7 +191,7 @@ TABLEAU_GROUPES = tableau(
     [["Lignes les plus fiables, peu de longs retards", "43", "85,4 %", "1h57", "7,4 %"],
      ["Lignes les moins ponctuelles, retards fréquents", "29", "78,8 %", "1h55", "11,3 %"],
      ["Lignes peu fréquentées, retards peu fréquents mais longs", "42", "82,9 %", "3h52", "13,2 %"]],
-    couleurs=["#2ca02c", "#d62728", "#1f77b4"],   # mêmes couleurs que l'onglet Analyses
+    couleurs=["#2ca02c", "#d62728", "#1f77b4"],   # mêmes couleurs que l'onglet Classification
 )
 
 
@@ -240,11 +240,11 @@ layout = html.Div([
                 "Le réseau est une étoile autour de Paris. Les difficultés se concentrent sur l'axe Sud-Est, "
                 "vers les Alpes, à l'international et sur les liaisons de province à province (80 % "
                 "de régularité contre 85 % en moyenne).",
-                "/", "Graphe du réseau"),
+                "/graphe", "Graphe du réseau"),
         reponse("Pourquoi ?",
                 "Il n'y a pas de cause unique : quatre causes pèsent chacune environ un quart des retards. Le sens "
                 "du trajet compte : les trajets vers Paris sont moins ponctuels que les départs de Paris.",
-                "/analysis", "Analyses"),
+                "/classification", "Classification"),
     ], style={"display": "flex", "gap": "15px", "marginBottom": "25px"}),
 
     # Détail du rapport, en sections repliables

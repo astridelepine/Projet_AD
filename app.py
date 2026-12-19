@@ -19,23 +19,24 @@ def onglet(label, icone, href, id):
 app.layout = html.Div([
     dcc.Location(id="url"),
     html.Nav([
-        onglet("Graphe du réseau SNCF", "tabler:train", "/", "tab-accueil"),
-        onglet("Analyses", "tabler:chart-column", "/analysis", "tab-analyse"),
+        # Onglets dans l'ordre de lecture conseillé (le rapport sert de page d'accueil)
+        onglet("Rapport", "tabler:clipboard-text", "/", "tab-rapport"),
+        onglet("Graphe du réseau SNCF", "tabler:train", "/graphe", "tab-graphe"),
         onglet("Exploration", "tabler:chart-column", "/exploration", "tab-exploration"),
-        onglet("Rapport", "tabler:clipboard-text", "/rapport", "tab-rapport"),
+        onglet("Classification", "tabler:chart-dots-3", "/classification", "tab-classification"),
     ], className="tabs"),
     html.Div(page_container, className="card"),
 ])
 
 @callback(
-    Output("tab-accueil", "className"),
-    Output("tab-analyse", "className"),
-    Output("tab-exploration", "className"),
     Output("tab-rapport", "className"),
+    Output("tab-graphe", "className"),
+    Output("tab-exploration", "className"),
+    Output("tab-classification", "className"),
     Input("url", "pathname"),
 )
 def onglet_actif(pathname):
-    return ["tab active" if pathname == p else "tab" for p in ("/", "/analysis", "/exploration", "/rapport" )]
+    return ["tab active" if pathname == p else "tab" for p in ("/", "/graphe", "/exploration", "/classification")]
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -6,7 +6,7 @@ from collections import defaultdict
 from matplotlib.colors import LinearSegmentedColormap, Normalize, to_hex
 
 
-register_page(__name__, path="/", name="Home", title="Home")
+register_page(__name__, path="/graphe", name="Graphe du réseau")
 
 datas = pd.read_csv("datas/clean-regularite-tgv.csv", sep=";")
 
