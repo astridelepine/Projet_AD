@@ -10,10 +10,10 @@ df = pd.read_csv("datas/lignesTGV.csv", index_col=[0, 1])
 df_nat = df[df["Service"] == "National"].drop(columns="Service")   # 114 lignes
 noms = [f"{a} → {b}" for a, b in df_nat.index]
 df_nat.index = noms
-df_nat["Ponctualité"] = 1 - df_nat["Taux d'annulation"] - df_nat["Taux de retard à l'arrivée"]
+df_nat["Régularité"] = 1 - df_nat["Taux d'annulation"] - df_nat["Taux de retard à l'arrivée"]
 
 # --- Préparation : retrait de 2 variables redondantes, log du nombre de trains, normalisation ---
-X = df_nat.drop(columns="Ponctualité").copy()
+X = df_nat.drop(columns="Régularité").copy()
 X = X.drop(columns=["Cause voyageurs", "Taux de retard > 30min"])
 X["Nombre de circulations prévues"] = np.log(X["Nombre de circulations prévues"])
 X = (X - X.mean()) / X.std()
