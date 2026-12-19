@@ -17,14 +17,14 @@ df = pd.read_csv("datas/lignesTGV.csv", index_col=[0, 1])
 df_nat = df[df["Service"] == "National"].drop(columns="Service")   # 114 lignes nationales
 noms = [f"{a} → {b}" for a, b in df_nat.index]
 df_nat.index = noms
-df_nat["Ponctualité"] = 1 - df_nat["Taux d'annulation"] - df_nat["Taux de retard à l'arrivée"]
+df_nat["Régularité"] = 1 - df_nat["Taux d'annulation"] - df_nat["Taux de retard à l'arrivée"]
 
 # Préparation : 
 # - log du nombre de trains (très asymétrique)
 # - variable 'Cause voyageurs' éliminée (somme à 1 avec les autres causes, donc colinéarité)
 # - idem pour la variable Taux de retard > 30min' éliminée
 # - normalisation
-X = df_nat.drop(columns="Ponctualité").copy()
+X = df_nat.drop(columns="Régularité").copy()
 X = X.drop(columns=['Cause voyageurs', 'Taux de retard > 30min'])
 X["Nombre de circulations prévues"] = np.log(X["Nombre de circulations prévues"])
 X = (X - X.mean()) / X.std()
@@ -51,14 +51,14 @@ for k in k_values:
 
 # Nom, couleur et description de chaque groupe (interprétation des moyennes de chaque groupe)
 GROUPES = {
-    "0": {"nom": "Lignes les moins ponctuelles, retards fréquents", "couleur": "#d62728",
+    "0": {"nom": "Lignes les moins ponctuelles, retards fréquents", "couleur": "#E69F00",
           "texte": "Les retards sont fréquents sur ces lignes. "
           "En revanche, la durée des retards n'est pas particulièrement longue par rapport aux autres groupes."
           "La part des causes voyageurs et gestion du trafic est plus importante dans ce groupe que dans les autres."},
-    "1": {"nom": "Lignes peu fréquentées, retards peu fréquents mais longs", "couleur": "#1f77b4",
+    "1": {"nom": "Lignes peu fréquentées, retards peu fréquents mais longs", "couleur": "#56B4E9",
           "texte": "Lignes les moins fréquentées, avec des trajets longs. Peu de trains en retard, mais quand ils le sont, \
               le retard est long. Les causes externes sont plus importantes dans ce groupe."},
-    "2": {"nom": "Lignes les plus fiables, peu de longs retards", "couleur": "#2ca02c",
+    "2": {"nom": "Lignes les plus fiables, peu de longs retards", "couleur": "#009E73",
           "texte": "Les trains partent et arrivent souvent à l'heure, et "
           "les trains en retard, ont rarement un long retard. "
           "Les retards sont plus souvent attribués au matériel roulant ou à la gestion en gare."},
@@ -87,7 +87,7 @@ def carte_groupe(g):
     info = GROUPES[g]
     return html.Div([
         html.H4(info["nom"], style={"color": info["couleur"], "marginTop": 0}),
-        html.P(f"{len(d)} lignes · ponctualité {d['Ponctualité'].mean():.1%} · "
+        html.P(f"{len(d)} lignes · régularité {d['Régularité'].mean():.1%} · "
                f"trajet moyen {d['Durée du trajet'].mean():.0f} min",
                style={"fontWeight": "bold"}),
         html.P(info["texte"]),
@@ -98,7 +98,7 @@ def fiche_ligne(nom):
     """Tableau : valeurs d'une ligne, comparées à la moyenne de son groupe et de toutes les lignes."""
     ligne = df_nat.loc[nom]
     groupe = df_nat[df_nat["Groupe"] == ligne["Groupe"]]
-    variables = [("Ponctualité", "%"), ("Durée du trajet", "min"), ("Nombre de circulations prévues", ""),
+    variables = [("Régularité", "%"), ("Durée du trajet", "min"), ("Nombre de circulations prévues", ""),
                  ("Taux de retard à l'arrivée", "%"), ("Retard moyen à l'arrivée", "min"),
                  ("Taux de retard > 30min", "%"), ("Taux d'annulation", "%")]
 
@@ -119,18 +119,6 @@ def fiche_ligne(nom):
         html.Table(lignes_tableau, style={"borderSpacing": "15px 4px"}),
     ])
 
-
-# Figure de l'onglet « Méthode » (ne dépend d'aucun choix : calculée une fois)
-fig_k = go.Figure()
-fig_k.add_bar(x=k_values, y=inertie, name="Inertie", marker_color="steelblue", opacity=0.6)
-fig_k.add_scatter(x=k_values, y=silhouette, name="Silhouette", yaxis="y2",
-                  line=dict(color="darkorange"), mode="lines+markers")
-fig_k.update_layout(title="Choix du nombre de groupes : inertie et silhouette", template="plotly_white",
-                    xaxis_title="nombre de groupes k", yaxis_title="inertie",
-                    yaxis2=dict(title="silhouette", overlaying="y", side="right", range=[0, 0.5]),
-                    width=600,height=450)
-
-
 # =========================================================================================
 # 3. Mise en page
 # =========================================================================================
@@ -148,7 +136,7 @@ layout = html.Div([
             html.Div([
                 html.Label("Couleur des points"),
                 dcc.RadioItems(id="clust-couleur", value="Groupe", inline=True,
-                               options=["Groupe", "Ponctualité"]),
+                               options=["Groupe", "Régularité"]),
             ], style={"margin": "15px 0"}),
         
             html.Div([
@@ -178,24 +166,6 @@ layout = html.Div([
             html.P("Chaque boîte montre la répartition d'un indicateur dans un groupe : "
                    "le trait central est la médiane, la boîte contient la moitié des lignes."),
         ]),
-        dcc.Tab(label="Méthode", value="methode", children=[
-            html.Ul([
-                html.Li("Le nombre de trains est passé au logarithme (quelques lignes ont énormément de trains), "                    
-                        "puis toutes les variables sont normalisées pour peser autant les unes que les autres."),
-                html.Li("""Les pourcentages des différentes causes de retard somment à 100 %, 
-                        ce qui les rend linéairement dépendants. La variable « Cause voyageurs » 
-                        est donc écartée de l'ACP, son information étant déjà contenue dans les autres causes."""),
-                html.Li("""De même, les taux de retard supérieurs à 15, 30 et 60 minutes sont fortement corrélés entre eux.
-                        La variable « Taux de retard > 30 min », intermédiaire, est supprimée pour ne pas surpondérer 
-                        la dimension « retard » dans la construction des axes."""),
-                html.Li(f"L'ACP résume les 14 indicateurs en 2 axes, qui gardent {var.sum():.0f} % de l'information. "
-                        "Elle sert seulement à dessiner la carte des lignes."),
-                html.Li("Pour choisir le nombre de groupes, on regarde l'inertie (méthode du coude) et la silhouette. "
-                        "Il n'y a ni coude net, ni silhouette élevée (≈ 0,17 pour k = 3) : les lignes forment plutôt un continuum "
-                        "que des groupes bien séparés. On retient k = 3, le découpage le plus simple à interpréter."),
-            ], style={"marginTop": "15px"}),
-            dcc.Graph(figure=fig_k),
-        ]),
     ]),
 ])
 
@@ -217,14 +187,14 @@ def mettre_a_jour_carte(couleur, ligne):
                          color_discrete_map={GROUPES[g]["nom"]: COULEURS[g] for g in GROUPES},
                          category_orders={"Nom du groupe": [GROUPES[g]["nom"] for g in ["2", "0", "1"]]})
     else:
-        fig = px.scatter(d, x="PC1", y="PC2", color="Ponctualité", hover_name="Ligne",
+        fig = px.scatter(d, x="PC1", y="PC2", color="Régularité", hover_name="Ligne",
                          custom_data=["Ligne"], size="Nombre de circulations prévues", size_max=22,
-                         color_continuous_scale="RdYlGn")
+                         color_continuous_scale="viridis")
         fig.update_coloraxes(colorbar_tickformat=".0%")
     fig.update_traces(marker_opacity=0.7)
     fig.update_layout(template="plotly_white", height=550, legend_title="",
-                      xaxis_title=f"Axe 1 ({var[0]:.0f} %) : retards longs et fréquents →",
-                      yaxis_title=f"Axe 2 ({var[1]:.0f} %) : trains souvent en retard →")
+                      xaxis_title=f"Axe 1 ({var[0]:.0f} %) : retards longs →",
+                      yaxis_title=f"Axe 2 ({var[1]:.0f} %) : retards fréquents →")
 
     if not ligne:
         return fig, html.P("Choisissez une ligne dans le menu pour afficher sa fiche.", style={"color": "#666"})
