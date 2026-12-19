@@ -35,7 +35,5 @@ body {
 .card {
     margin-top: 16px;
     padding: 16px;
-    background: #fdfdfc;
-    border: 1px solid #e3e2de;
-    border-radius: 6px;
+    background: #f3f2ee;
 }
