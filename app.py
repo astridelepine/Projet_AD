@@ -2,7 +2,8 @@
 from dash import Dash, clientside_callback, html, dcc, page_container, callback, Input, Output
 from dash_iconify import DashIconify
 
-app = Dash(__name__, use_pages=True)
+dash_app = Dash(__name__, use_pages=True)
+app = dash_app.server
 
 clientside_callback(
     "function(id){ return window.dash_clientside.graphe.layout('graph'); }",
@@ -16,7 +17,7 @@ def onglet(label, icone, href, id):
         href=href, id=id, className="tab",
     )
 
-app.layout = html.Div([
+dash_app.layout = html.Div([
     dcc.Location(id="url"),
     html.Nav([
         # Onglets dans l'ordre de lecture conseillé (le rapport sert de page d'accueil)
