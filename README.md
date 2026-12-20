@@ -135,3 +135,9 @@ Les fichiers de données nettoyées sont déjà fournis. Pour les recréer à pa
   sont moins ponctuels que les départs de Paris.
 
 Les détails, les chiffres et les limites de l'analyse sont dans l'onglet **Rapport** du dashboard.
+
+## Organisation du projet et utilisation de l'IA:
+
+Pour réaliser ce projet nous avons commencé par trouver nos données sur data.gouv. 
+Nous avons réflechi au différentes représentations et analyses statistiques qu'on voulait et pouvait faire avec. Nous avons également commencer par visualiser les données dans des jupyter notebook en reprenant certaines parties des TP vus en cours.
+Enfin nous nous sommes aidé de Claude pour prendre en main dash et réaliser certaine figures.
