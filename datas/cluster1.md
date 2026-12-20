@@ -1,1 +1,0 @@
-Ce groupe correspond aux **lignes les moins fréquentées**, avec une durée de trajet élevée. Les taux de trains en retard sont moyens, mais lorsque les trains sont en retard, la durée du retard est élevée. Les retards sont plus souvent dus à des causes externes. La durée du trajet peut expliquer une accumulation de retard.
