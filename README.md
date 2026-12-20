@@ -1,7 +1,5 @@
 # Ponctualité des TGV en France (2018 - 2026)
 
-Projet réalisé dans le cadre de l'UE **Analyse de données (TIW-DAD)** de l'Université Lyon 1, encadrée par A. Richard.
-
 **Auteurs :** Astrid Delépine, Aurélien Pellegrini, Emilie Suchet
 
 ---
@@ -12,7 +10,7 @@ Les retards de TGV font régulièrement l'actualité, mais l'impression des voya
 s'améliore, quelles lignes sont les plus touchées ni d'où viennent les retards. Depuis 2018, la SNCF et l'Autorité
 de la qualité de service dans les transports (AQST) publient chaque mois les chiffres de ponctualité de chaque
 liaison TGV. Nous avons voulu exploiter ces données ouvertes pour répondre à des questions concrètes, en utilisant
-les méthodes vues en cours.
+les méthodes vues lors de l'UE Analyse de données.
 
 ## Problématique
 
@@ -38,14 +36,14 @@ La **régularité** utilisée dans tout le projet est la part des trains qui cir
 **Préparation** (`clean_data.py`) : nous avons supprimé les 3 colonnes de commentaires (texte libre) et les
 73 lignes sans aucun train prévu. Il reste 12 834 lignes, soit 130 liaisons entre 59 gares.
 
-## Méthodes utilisées (lien avec les TP du cours)
+## Méthodes utilisées
 
-| Méthode | TP du cours | Où dans le projet |
-|---|---|---|
-| Exploration et visualisation (évolution, saisons, distributions) | TP1 Introduction | `exploration.ipynb`, onglet **Exploration** |
-| Agrégation des données (mois → liaison, sommes pondérées par le nombre de trains) | TP4 Transformation des données | `lignesTGV.ipynb`, `calculs_classif.py` |
-| ACP et classification K-means des lignes | TP2 Clustering | `clustering.ipynb`, `calculs_classif.py`, onglet **Classification** |
-| Graphe du réseau (gares = nœuds, liaisons = arêtes) | TP3 Réseaux | `graphe.ipynb`, onglet **Graphe du réseau SNCF** |
+| Méthode | Où dans le projet |
+|---|---|
+| Exploration et visualisation (évolution, saisons, distributions) | `exploration.ipynb`, onglet **Exploration** |
+| Agrégation des données (mois --> liaison, sommes pondérées par le nombre de trains) | `lignesTGV.ipynb`, `calculs_classif.py` |
+| ACP et classification K-means des lignes | `clustering.ipynb`, `calculs_classif.py`, onglet **Classification** |
+| Graphe du réseau (gares = nœuds, liaisons = arêtes) | `graphe.ipynb`, onglet **Graphe du réseau SNCF** |
 
 ## Organisation du dashboard
 
@@ -57,7 +55,7 @@ Le dashboard (Dash) contient 4 onglets, rangés dans l'ordre de lecture conseill
 | **Rapport** (page d'accueil) | `/` | Le rapport du projet : chiffres clés, réponses courtes à la problématique (« Quand ? », « Où ? », « Pourquoi ? ») avec un lien vers l'onglet concerné, puis le détail en 6 sections repliables (contexte, données, graphe, exploration, classification, limites). |
 | **Graphe du réseau SNCF** | `/graphe` | Le réseau TGV sous forme de graphe. La taille d'une gare dépend de son trafic et la couleur du niveau de retard (vert = peu, rouge = beaucoup). **Cliquer** sur une gare ou une liaison affiche ses chiffres. |
 | **Exploration** | `/exploration` | 4 sous-onglets : évolution dans le temps, saisons, gares, durée du trajet. **Filtres** : période, axe (Sud-Est, Atlantique, Nord, Est, province-province) et, pour les deux premiers sous-onglets, une liaison précise, comparée à la moyenne de toutes les liaisons. |
-| **Classification** | `/classification` | Classification des 114 lignes nationales en 3 groupes (ACP + K-means). On peut **cliquer** sur une ligne de la carte ACP ou la choisir dans le menu pour voir sa fiche, puis comparer les groupes avec des boîtes à moustaches. |
+| **Classification** | `/classification` | Classification des 114 lignes nationales en 3 groupes (ACP + K-means). On peut **cliquer** sur une ligne de la carte ACP ou la choisir dans le menu pour voir sa fiche, puis comparer les groupes avec des boxplot. |
 
 ## Installation
 
@@ -77,8 +75,6 @@ source .venv/bin/activate        # Linux / macOS
 pip install -r requirements.txt
 ```
 
-Sans `git`, on peut aussi télécharger le projet en zip depuis GitHub (bouton **Code → Download ZIP**).
-
 ## Utilisation
 
 ```bash
@@ -86,7 +82,7 @@ Sans `git`, on peut aussi télécharger le projet en zip depuis GitHub (bouton *
 python app.py
 ```
 
-Ouvrir ensuite **http://127.0.0.1:8050** dans un navigateur. Pour arrêter l'application : `Ctrl + C` dans le terminal.
+Ouvrir ensuite le lien généré dans un navigateur. Pour arrêter l'application : `Ctrl + C` dans le terminal.
 
 L'application doit être lancée **depuis le dossier du projet**, car elle lit les données dans `datas/` avec des
 chemins relatifs. Le premier chargement peut prendre quelques secondes, le temps de calculer le graphe et la classification.
@@ -111,7 +107,7 @@ Projet_AD/
 │   ├── graphe.py           #   Graphe du réseau SNCF ("/graphe")
 │   ├── exploration.py      #   Exploration
 │   └── classification.py   #   Classification des lignes
-├── calculs_classif.py      # Calculs de l'ACP et du K-means, utilisés par les pages Classification et Rapport
+├── calculs_classif.py      # Calculs de l'ACP et du K-means, utilisés dans Classification et Rapport
 ├── clean_data.py           # Nettoyage des données brutes
 ├── assets/                 # Style (CSS), mise en page du graphe (JS), légende du graphe (SVG)
 ├── datas/
